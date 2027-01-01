@@ -35,8 +35,16 @@ function isPrivateOrApiRequest(url) {
   return (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/auth/") ||
-    url.hostname.endsWith(".supabase.co") ||
-    url.hostname.includes("generativelanguage.googleapis.com")
+    url.pathname.startsWith("/dashboard") ||
+    url.pathname.startsWith("/planner") ||
+    url.pathname.startsWith("/focus") ||
+    url.pathname.startsWith("/analytics") ||
+    url.pathname.startsWith("/notes") ||
+    url.pathname.startsWith("/resources") ||
+    url.pathname.startsWith("/study-circle") ||
+    url.pathname.startsWith("/profile") ||
+    url.pathname.startsWith("/settings") ||
+    url.hostname.endsWith(".supabase.co")
   );
 }
 
