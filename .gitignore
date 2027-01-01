@@ -43,3 +43,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# internal docs excluded from GitHub
+/supabase/SETUP.md
+/AGENTS.md
+/DEPLOYMENT.md
+/EDUFLOW_PRODUCTION_CLEANUP_REPORT.md
+/SETUP.md
