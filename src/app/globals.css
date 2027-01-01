@@ -1,0 +1,389 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   EduFlow Obsidian & Champagne Gold Design System
+   Inspired by luxury editorial dark interfaces:
+   Canvas: #0B0C0E | Card: #131417 | Border: #2A2B30 | Accent: #D8B85C
+   ========================================================================== */
+
+:root {
+  /* Complementary Light Mode (Warm Ivory + Antique Gold) */
+  --background: #f8f6f0;
+  --background-secondary: #f1eee6;
+  --background-elevated: #ffffff;
+  --foreground: #141517;
+  --card: #fffdf9;
+  --card-foreground: #141517;
+  --popover: #ffffff;
+  --popover-foreground: #141517;
+
+  --text-secondary: #5c5e64;
+  --text-disabled: #a1a3a8;
+
+  --primary: #9c7c22;          /* Deep Antique Gold for crisp AA contrast on light */
+  --primary-hover: #85691b;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f5eed8;
+
+  --sage: #b39134;
+
+  --secondary: #efece3;
+  --secondary-hover: #e5e0d4;
+  --secondary-foreground: #141517;
+  --secondary-soft: #f4f1ea;
+
+  --accent: #b89435;
+  --accent-hover: #9c7c22;
+  --accent-foreground: #ffffff;
+  --accent-soft: #f5eed8;
+
+  --highlight: #d8b85c;
+  --highlight-soft: #f6efd9;
+
+  --muted: #efece3;
+  --muted-foreground: #62646b;
+  --border: #ddd8cb;
+  --border-subtle: #e9e4d9;
+  --divider: #e4dfd2;
+  --input: #ddd8cb;
+  --ring: #c8a646;
+
+  --success: #4a7c59;
+  --success-soft: #e9f2ec;
+  --warning: #a87424;
+  --warning-soft: #f7efe0;
+  --destructive: #a9443e;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #f8e9e8;
+  --danger: #a9443e;
+  --info: #4a667c;
+  --info-soft: #ebf0f4;
+
+  --sidebar: #f2efe7;
+  --sidebar-foreground: #1c1d20;
+  --sidebar-border: #ddd8cb;
+  --sidebar-active: #efe6cc;
+  --sidebar-active-foreground: #7a5f14;
+
+  --radius: 0.625rem;
+  --shadow-xs: 0 1px 2px 0 rgb(11 12 14 / 0.04);
+  --shadow-sm: 0 2px 6px -1px rgb(11 12 14 / 0.05), 0 1px 2px -1px rgb(11 12 14 / 0.03);
+  --shadow-md: 0 6px 16px -4px rgb(11 12 14 / 0.06), 0 2px 4px -2px rgb(11 12 14 / 0.03);
+  --shadow-lg: 0 14px 28px -8px rgb(11 12 14 / 0.09), 0 4px 8px -4px rgb(11 12 14 / 0.04);
+}
+
+.dark {
+  /* Primary Aesthetic — Obsidian Charcoal & Warm Champagne Gold */
+  --background: #0b0c0e;
+  --background-secondary: #101114;
+  --background-elevated: #17181c;
+  --foreground: #f4f3ee;
+  --card: #121316;
+  --card-foreground: #f4f3ee;
+  --popover: #17181d;
+  --popover-foreground: #f4f3ee;
+
+  --text-secondary: #92949c;
+  --text-disabled: #54565e;
+
+  /* Champagne Gold Primary Accent (crisp dark charcoal text on gold buttons) */
+  --primary: #d8b85c;
+  --primary-hover: #e3c874;
+  --primary-foreground: #111214;
+  --primary-soft: rgba(216, 184, 92, 0.12);
+
+  --sage: #d8b85c;
+
+  --secondary: #1c1d22;
+  --secondary-hover: #25272d;
+  --secondary-foreground: #f4f3ee;
+  --secondary-soft: rgba(244, 243, 238, 0.06);
+
+  --accent: #e0c36a;
+  --accent-hover: #ebd387;
+  --accent-foreground: #111214;
+  --accent-soft: rgba(224, 195, 106, 0.14);
+
+  --highlight: #d8b85c;
+  --highlight-soft: rgba(216, 184, 92, 0.14);
+
+  /* Hairline Charcoal Borders */
+  --muted: #1b1c21;
+  --muted-foreground: #8f9199;
+  --border: #282a30;
+  --border-subtle: #181a1f;
+  --divider: #222429;
+  --input: #2b2d34;
+  --ring: #d8b85c;
+
+  /* Semantic Status Colors */
+  --success: #79b08a;
+  --success-soft: rgba(121, 176, 138, 0.14);
+  --warning: #e0b965;
+  --warning-soft: rgba(224, 185, 101, 0.14);
+  --destructive: #d4766e;
+  --destructive-foreground: #170e0d;
+  --destructive-soft: rgba(212, 118, 110, 0.15);
+  --danger: #d4766e;
+  --info: #8fa6ba;
+  --info-soft: rgba(143, 166, 186, 0.15);
+
+  /* Sidebar Surface */
+  --sidebar: #0e0f12;
+  --sidebar-foreground: #c9cbd1;
+  --sidebar-border: #23252a;
+  --sidebar-active: rgba(216, 184, 92, 0.14);
+  --sidebar-active-foreground: #e5cb79;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-sm: 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 8px 20px -4px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 16px 32px -8px rgb(0 0 0 / 0.65);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-elevated: var(--background-elevated);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-sage: var(--sage);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-divider: var(--divider);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 3px);
+  --radius-2xl: calc(var(--radius) + 6px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .bg-grid-subtle {
+    background-image:
+      linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .surface-glass {
+    background-color: color-mix(in srgb, var(--background) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .text-stroke-editorial {
+    color: var(--background);
+    -webkit-text-stroke: 2.5px var(--foreground);
+    paint-order: stroke fill;
+  }
+
+  .safe-bottom {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tiptap Rich Text Editor Styles */
+.tiptap {
+  outline: none;
+  min-height: 320px;
+}
+
+.tiptap > * + * {
+  margin-top: 0.7em;
+}
+
+.tiptap h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tiptap h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tiptap h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tiptap ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+}
+
+.tiptap ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
+
+.tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.tiptap ul[data-type="taskList"] li > label {
+  margin-top: 0.25rem;
+}
+
+.tiptap ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+
+.tiptap blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.tiptap pre {
+  background-color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.tiptap code {
+  background-color: var(--muted);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.tiptap pre code {
+  background: none;
+  padding: 0;
+}
+
+.tiptap a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}

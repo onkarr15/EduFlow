@@ -1,0 +1,606 @@
+// ============================================================================
+// EduFlow Smart Study Planner — Complete PostgreSQL Prisma Schema
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+enum ThemePreference {
+  light
+  dark
+  system
+}
+
+enum GoalStatus {
+  active
+  completed
+  paused
+  archived
+}
+
+enum Priority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  cancelled
+}
+
+enum SessionType {
+  pomodoro
+  custom
+  task_focus
+  free_focus
+  short_break
+  long_break
+}
+
+enum FocusSessionStatus {
+  active
+  paused
+  completed
+  cancelled
+}
+
+enum ResourceType {
+  pdf
+  link
+  youtube
+  document
+  image
+  other
+}
+
+enum GroupRole {
+  owner
+  admin
+  member
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  declined
+  cancelled
+}
+
+enum VisibilityLevel {
+  public
+  friends
+  private
+}
+
+// ----------------------------------------------------------------------------
+// A. USER & AUTHENTICATION
+// ----------------------------------------------------------------------------
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  profile      UserProfile?
+  preferences  UserPreferences?
+  authSessions AuthSession[]
+
+  subjects            Subject[]
+  goals               Goal[]
+  tasks               Task[]
+  focusSessions       FocusSession[]
+  notes               Note[]
+  noteTags            NoteTag[]
+  resourceFolders     ResourceFolder[]
+  resources           Resource[]
+  notifications       Notification[]
+  scheduledReminders  ScheduledReminder[]
+  auditLogs           AuditLog[]
+  achievements        UserAchievement[]
+
+  sentFriendInvites     FriendInvitation[] @relation("SentFriendInvites")
+  receivedFriendInvites FriendInvitation[] @relation("ReceivedFriendInvites")
+  friendshipsAsUser     Friendship[]       @relation("FriendshipUser")
+  friendshipsAsFriend   Friendship[]       @relation("FriendshipFriend")
+
+  createdGroups     StudyGroup[]       @relation("GroupCreator")
+  groupMemberships  GroupMember[]
+  sentGroupInvites  GroupInvitation[]  @relation("GroupInviter")
+  recvGroupInvites  GroupInvitation[]  @relation("GroupInvitee")
+  groupGoals        GroupGoal[]
+  groupChallenges   GroupChallenge[]
+  groupActivities   GroupActivity[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  fullName  String   @default("") @map("full_name")
+  username  String?  @unique
+  avatarUrl String?  @map("avatar_url")
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserPreferences {
+  id                   String          @id @default(uuid()) @db.Uuid
+  userId               String          @unique @map("user_id") @db.Uuid
+  theme                ThemePreference @default(system)
+  dailyGoalMinutes     Int             @default(120) @map("daily_goal_minutes")
+  focusDurationMinutes Int             @default(25) @map("focus_duration_minutes")
+  shortBreakMinutes    Int             @default(5) @map("short_break_minutes")
+  longBreakMinutes     Int             @default(15) @map("long_break_minutes")
+  minStreakMinutes     Int             @default(15) @map("min_streak_minutes")
+  emailNotifications   Boolean         @default(false) @map("email_notifications")
+  sessionReminders     Boolean         @default(true) @map("session_reminders")
+  deadlineAlerts       Boolean         @default(true) @map("deadline_alerts")
+  profileVisibility    VisibilityLevel @default(friends) @map("profile_visibility")
+  statsVisibility      VisibilityLevel @default(friends) @map("stats_visibility")
+  leaderboardOptIn     Boolean         @default(true) @map("leaderboard_opt_in")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model AuthSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+// ----------------------------------------------------------------------------
+// B. SUBJECTS
+// ----------------------------------------------------------------------------
+model Subject {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  subjectName  String   @map("subject_name")
+  subjectColor String   @default("#3730a3") @map("subject_color")
+  description  String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goals     Goal[]
+  tasks     Task[]
+  notes     Note[]
+  resources Resource[]
+
+  @@unique([userId, subjectName])
+  @@index([userId])
+  @@map("subjects")
+}
+
+// ----------------------------------------------------------------------------
+// C. GOALS
+// ----------------------------------------------------------------------------
+model Goal {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String     @map("user_id") @db.Uuid
+  subjectId   String?    @map("subject_id") @db.Uuid
+  title       String
+  description String?
+  startDate   DateTime?  @map("start_date") @db.Date
+  targetDate  DateTime?  @map("target_date") @db.Date
+  status      GoalStatus @default(active)
+  priority    Priority   @default(medium)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  tasks   Task[]
+  notes   Note[]
+
+  @@index([userId, status])
+  @@index([subjectId])
+  @@map("goals")
+}
+
+// ----------------------------------------------------------------------------
+// D. TASKS
+// ----------------------------------------------------------------------------
+model Task {
+  id                String     @id @default(uuid()) @db.Uuid
+  userId            String     @map("user_id") @db.Uuid
+  subjectId         String?    @map("subject_id") @db.Uuid
+  goalId            String?    @map("goal_id") @db.Uuid
+  title             String
+  description       String?
+  estimatedDuration Int        @default(30) @map("estimated_duration") // minutes
+  actualDuration    Int        @default(0) @map("actual_duration")     // minutes
+  priority          Priority   @default(medium)
+  status            TaskStatus @default(pending)
+  dueDate           DateTime?  @map("due_date")
+  completedAt       DateTime?  @map("completed_at")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject       Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  goal          Goal?          @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  subtasks      TaskSubtask[]
+  focusSessions FocusSession[]
+
+  @@index([userId, status])
+  @@index([userId, dueDate])
+  @@index([subjectId])
+  @@index([goalId])
+  @@map("tasks")
+}
+
+// ----------------------------------------------------------------------------
+// E. FOCUS SESSIONS
+// ----------------------------------------------------------------------------
+model FocusSession {
+  id                 String             @id @default(uuid()) @db.Uuid
+  userId             String             @map("user_id") @db.Uuid
+  taskId             String?            @map("task_id") @db.Uuid
+  sessionType        SessionType        @default(pomodoro) @map("session_type")
+  targetDuration     Int                @default(25) @map("target_duration") // minutes
+  startedAt          DateTime           @default(now()) @map("started_at")
+  pausedAt           DateTime?          @map("paused_at")
+  endedAt            DateTime?          @map("ended_at")
+  totalPausedSeconds Int                @default(0) @map("total_paused_seconds")
+  actualDuration     Int                @default(0) @map("actual_duration") // seconds (excluding pause/breaks)
+  status             FocusSessionStatus @default(active)
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([userId, startedAt])
+  @@index([taskId])
+  @@map("focus_sessions")
+}
+
+// ----------------------------------------------------------------------------
+// G. NOTES
+// ----------------------------------------------------------------------------
+model Note {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  subjectId   String?  @map("subject_id") @db.Uuid
+  goalId      String?  @map("goal_id") @db.Uuid
+  title       String
+  content     String   @default("")
+  contentJson Json?    @map("content_json")
+  isPinned    Boolean  @default(false) @map("is_pinned")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  goal    Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@index([userId, updatedAt])
+  @@index([subjectId])
+  @@map("notes")
+}
+
+// ----------------------------------------------------------------------------
+// H. RESOURCES
+// ----------------------------------------------------------------------------
+model ResourceFolder {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resources Resource[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("resource_folders")
+}
+
+model Resource {
+  id           String       @id @default(uuid()) @db.Uuid
+  userId       String       @map("user_id") @db.Uuid
+  subjectId    String?      @map("subject_id") @db.Uuid
+  folderId     String?      @map("folder_id") @db.Uuid
+  title        String
+  description  String?
+  resourceType ResourceType @default(link) @map("resource_type")
+  resourceUrl  String?      @map("resource_url")
+  filePath     String?      @map("file_path")
+  tags         String[]     @default([])
+  isBookmarked Boolean      @default(false) @map("is_bookmarked")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  folder  ResourceFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@index([folderId])
+  @@map("resources")
+}
+
+// ----------------------------------------------------------------------------
+// I. STUDY CIRCLE (FRIENDS & GROUPS)
+// ----------------------------------------------------------------------------
+model Friendship {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  friendId  String   @map("friend_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User @relation("FriendshipUser", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("FriendshipFriend", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendId])
+  @@index([userId])
+  @@index([friendId])
+  @@map("friendships")
+}
+
+model FriendInvitation {
+  id          String           @id @default(uuid()) @db.Uuid
+  senderId    String           @map("sender_id") @db.Uuid
+  recipientId String?          @map("recipient_id") @db.Uuid
+  inviteEmail String?          @map("invite_email")
+  inviteToken String           @unique @default(uuid()) @map("invite_token") @db.Uuid
+  status      InvitationStatus @default(pending)
+  expiresAt   DateTime         @map("expires_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  sender    User  @relation("SentFriendInvites", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User? @relation("ReceivedFriendInvites", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, status])
+  @@index([senderId, status])
+  @@map("friend_invitations")
+}
+
+model StudyGroup {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  avatarUrl   String?  @map("avatar_url")
+  isPrivate   Boolean  @default(true) @map("is_private")
+  createdBy   String   @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  creator     User              @relation("GroupCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  members     GroupMember[]
+  invitations GroupInvitation[]
+  goals       GroupGoal[]
+  challenges  GroupChallenge[]
+  activities  GroupActivity[]
+
+  @@index([createdBy])
+  @@map("study_groups")
+}
+
+model GroupMember {
+  id       String    @id @default(uuid()) @db.Uuid
+  groupId  String    @map("group_id") @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  role     GroupRole @default(member)
+  joinedAt DateTime  @default(now()) @map("joined_at")
+
+  group StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model GroupInvitation {
+  id          String           @id @default(uuid()) @db.Uuid
+  groupId     String           @map("group_id") @db.Uuid
+  inviterId   String           @map("inviter_id") @db.Uuid
+  inviteeId   String?          @map("invitee_id") @db.Uuid
+  inviteEmail String?          @map("invite_email")
+  inviteToken String           @unique @default(uuid()) @map("invite_token") @db.Uuid
+  status      InvitationStatus @default(pending)
+  expiresAt   DateTime         @map("expires_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  group   StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  inviter User       @relation("GroupInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User?      @relation("GroupInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@index([inviteeId, status])
+  @@map("group_invitations")
+}
+
+model GroupGoal {
+  id            String     @id @default(uuid()) @db.Uuid
+  groupId       String     @map("group_id") @db.Uuid
+  createdBy     String     @map("created_by") @db.Uuid
+  title         String
+  description   String?
+  targetMinutes Int        @default(120) @map("target_minutes")
+  dueDate       DateTime?  @map("due_date") @db.Date
+  status        GoalStatus @default(active)
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  group   StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  creator User       @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("group_goals")
+}
+
+model GroupChallenge {
+  id            String    @id @default(uuid()) @db.Uuid
+  groupId       String    @map("group_id") @db.Uuid
+  createdBy     String    @map("created_by") @db.Uuid
+  title         String
+  description   String?
+  challengeType String    @default("focus_minutes") @map("challenge_type")
+  targetValue   Int       @default(600) @map("target_value")
+  status        String    @default("active")
+  startsAt      DateTime  @default(now()) @map("starts_at")
+  endsAt        DateTime? @map("ends_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  group   StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  creator User       @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("group_challenges")
+}
+
+model GroupActivity {
+  id           String   @id @default(uuid()) @db.Uuid
+  groupId      String   @map("group_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  activityType String   @map("activity_type")
+  payload      Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  group StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+  @@map("group_activity")
+}
+
+// ----------------------------------------------------------------------------
+// J. NOTIFICATIONS
+// ----------------------------------------------------------------------------
+model Notification {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  title            String
+  message          String
+  notificationType String   @default("system") @map("notification_type")
+  isRead           Boolean  @default(false) @map("is_read")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+// ----------------------------------------------------------------------------
+// K. SUPPORTING TABLES (Subtasks, Note Tags, Reminders, Achievements, Audit)
+// ----------------------------------------------------------------------------
+model TaskSubtask {
+  id          String   @id @default(uuid()) @db.Uuid
+  taskId      String   @map("task_id") @db.Uuid
+  title       String
+  isCompleted Boolean  @default(false) @map("is_completed")
+  position    Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_subtasks")
+}
+
+model NoteTag {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  color     String   @default("#7c3aed")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("note_tags")
+}
+
+model ScheduledReminder {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  message   String
+  remindAt  DateTime @map("remind_at")
+  sent      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sent, remindAt])
+  @@index([userId])
+  @@map("scheduled_reminders")
+}
+
+model Achievement {
+  id          String            @id @default(uuid()) @db.Uuid
+  code        String            @unique
+  title       String
+  description String
+  icon        String            @default("trophy")
+  users       UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  achievementId String   @map("achievement_id") @db.Uuid
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
